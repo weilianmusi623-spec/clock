@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" id="iosStatusBarMeta">
+  <meta name="apple-mobile-web-app-title" content="上下班打卡">
+  <meta name="theme-color" content="#F2F2F7" id="themeColorMeta">
+  <title>上下班打卡 · 个人工时记录</title>
+  <link rel="apple-touch-icon" sizes="180x180" id="appleTouchIcon" href="./icon-180.png">
+  <link rel="manifest" id="pwaManifestLink" href="./manifest.json">
+  <style>
+    :root {
+      --bg: #F2F2F7;
+      --surface: #FFFFFF;
+      --surface-2: #F8F8FA;
+      --text: #1C1C1E;
+      --text-secondary: #6E6E73;
+      --text-muted: #8E8E93;
+      --border: rgba(60, 60, 67, 0.12);
+      --blue: #007AFF;
+      --blue-soft: rgba(0, 122, 255, 0.12);
+      --green: #34C759;
+      --green-soft: rgba(52, 199, 89, 0.14);
+      --orange: #FF9500;
+      --orange-soft: rgba(255, 149, 0, 0.14);
+      --red: #FF3B30;
+      --red-soft: rgba(255, 59, 48, 0.12);
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      --tab-bg: rgba(255, 255, 255, 0.88);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #000000;
+      --surface: #1C1C1E;
+      --surface-2: #2C2C2E;
+      --text: #F2F2F7;
+      --text-secondary: #AEAEB2;
+      --text-muted: #8E8E93;
+      --border: rgba(255, 255, 255, 0.12);
+      --blue: #0A84FF;
+      --blue-soft: rgba(10, 132, 255, 0.2);
+      --green: #30D158;
+      --green-soft: rgba(48, 209, 88, 0.2);
+      --orange: #FF9F0A;
+      --orange-soft: rgba(255, 159, 10, 0.2);
+      --red: #FF453A;
+      --red-soft: rgba(255, 69, 58, 0.2);
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      --tab-bg: rgba(28, 28, 30, 0.9);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-top: max(14px, env(safe-area-inset-top));
+      padding-bottom: calc(88px + env(safe-area-inset-bottom));
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px 14px;
+    }
+
+    .app-title-group h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .app-subtitle {
+      margin-top: 2px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    /* Punch Hero Card */
+    .punch-hero {
+      text-align: center;
+      padding: 24px 18px 22px;
+    }
+
+    .live-clock {
+      font-size: 46px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+    }
+
+    .live-date {
+      margin-top: 6px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 14px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--surface-2);
+      color: var(--text-secondary);
+    }
+
+    .status-pill.working {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .status-pill.done {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .punch-btn-wrap {
+      margin: 22px auto 14px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .punch-btn {
+      width: 156px;
+      height: 156px;
+      border-radius: 50%;
+      border: none;
+      color: #FFFFFF;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+      position: relative;
+      user-select: none;
+    }
+
+    .punch-btn.mode-in {
+      background: linear-gradient(145deg, #0A84FF, #005CE6);
+      box-shadow: 0 12px 30px rgba(0, 122, 255, 0.35);
+    }
+
+    .punch-btn.mode-out {
+      background: linear-gradient(145deg, #FF9F0A, #FF6B00);
+      box-shadow: 0 12px 30px rgba(255, 149, 0, 0.35);
+    }
+
+    .punch-btn.mode-done {
+      background: linear-gradient(145deg, #34C759, #20A745);
+      box-shadow: 0 12px 30px rgba(52, 199, 89, 0.32);
+    }
+
+    .punch-btn:active {
+      transform: scale(0.94);
+    }
+
+    .punch-btn-label {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .punch-btn-sub {
+      font-size: 13px;
+      opacity: 0.9;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quick-actions-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Today Grid */
+    .today-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .metric-box {
+      background: var(--surface-2);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .metric-val {
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .today-note-bar {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Month Selector */
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+
+    .month-title {
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .month-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-small-btn {
+      height: 32px;
+      min-width: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* KPI 2x2 */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-card .metric-val {
+      font-size: 22px;
+      margin-top: 4px;
+    }
+
+    .text-green { color: var(--green); }
+    .text-orange { color: var(--orange); }
+    .text-red { color: var(--red); }
+    .text-blue { color: var(--blue); }
+
+    /* SVG Bar Chart */
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+      padding-top: 4px;
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    /* Records List */
+    .record-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .record-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .record-item:active {
+      transform: scale(0.985);
+    }
+
+    .record-left {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .record-date-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .record-date {
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .weekday-tag {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .weekday-tag.weekend {
+      background: var(--orange-soft);
+      color: var(--orange);
+    }
+
+    .record-times {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .record-note {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .record-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .record-hours {
+      font-size: 17px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .delta-badge {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .delta-pos {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .delta-neg {
+      background: var(--orange-soft);
+      color: var(--orange);
+    }
+
+    .delta-pending {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 36px 18px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state p {
+      margin: 8px 0 16px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* Form & Settings */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .setting-row:first-child {
+      padding-top: 2px;
+    }
+
+    .setting-label {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .setting-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .input-compact {
+      width: 92px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .btn-block {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      border: none;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    .btn-block:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #FFFFFF;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Guide steps */
+    .guide-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    .guide-list li {
+      margin-bottom: 6px;
+    }
+
+    /* Bottom Tab Bar */
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--tab-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+
+    .tab-bar-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 0;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--blue);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 500px;
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      max-height: 88vh;
+      overflow-y: auto;
+      animation: slideUp 0.22s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0.4; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: max(18px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(28, 28, 30, 0.92);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: var(--border);
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 22px;
+      width: 22px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #FFFFFF;
+      border-radius: 50%;
+      transition: 0.2s;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--green);
+    }
+
+    .switch input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    .hidden-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="app-title-group">
+        <h1 id="headerTitle">今日打卡</h1>
+        <div class="app-subtitle" id="headerSubtitle">个人上下班工时助手</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="icon-btn" id="quickAddBtn" type="button" title="补卡或添加记录" aria-label="补卡">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+        <button class="icon-btn" id="themeToggleBtn" type="button" title="切换浅色/深色模式" aria-label="切换主题">
+          <svg id="themeIcon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- View 1: Today Punch -->
+    <section class="view active" id="view-punch">
+      <div class="card punch-hero">
+        <div class="live-clock" id="liveClock">00:00:00</div>
+        <div class="live-date" id="liveDate">正在加载日期...</div>
+        <div class="status-pill" id="statusPill">
+          <span class="status-dot"></span>
+          <span id="statusText">今日尚未打卡</span>
+        </div>
+
+        <div class="punch-btn-wrap">
+          <button class="punch-btn mode-in" id="mainPunchBtn" type="button">
+            <span class="punch-btn-label" id="punchBtnLabel">上班打卡</span>
+            <span class="punch-btn-sub" id="punchBtnSub">点击记录当前时间</span>
+          </button>
+        </div>
+
+        <div class="quick-actions-row">
+          <button class="pill-btn" id="editTodayBtn" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+            修改今日 / 备注
+          </button>
+          <button class="pill-btn" id="retroPunchBtn" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            历史补卡
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">今日记录</h2>
+          <span style="font-size:12px;color:var(--text-muted);" id="todayRuleHint">午休扣 60 分钟</span>
+        </div>
+        <div class="today-grid">
+          <div class="metric-box">
+            <div class="metric-label">上班时间</div>
+            <div class="metric-val" id="todayInVal">--:--</div>
+            <div class="metric-sub" id="todayInSub">未记录</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">下班时间</div>
+            <div class="metric-val" id="todayOutVal">--:--</div>
+            <div class="metric-sub" id="todayOutSub">未记录</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">净工时</div>
+            <div class="metric-val" id="todayHoursVal">0.00h</div>
+            <div class="metric-sub" id="todayDeltaSub">标准 8h</div>
+          </div>
+        </div>
+        <div class="today-note-bar" id="todayNoteBar" style="display:none;">
+          <span id="todayNoteText"></span>
+          <button class="nav-small-btn" id="todayNoteEditBtn" type="button">编辑</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="homeMonthLabel">本月概览</h2>
+          <button class="nav-small-btn" id="goRecordsBtn" type="button">查看明细</button>
+        </div>
+        <div class="today-grid">
+          <div class="metric-box">
+            <div class="metric-label">出勤天数</div>
+            <div class="metric-val" id="homeMonthDays">0 天</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">累计工时</div>
+            <div class="metric-val" id="homeMonthHours">0.0h</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">加班/结余</div>
+            <div class="metric-val" id="homeMonthOvertime">0.0h</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 2: Records & Monthly Stats -->
+    <section class="view" id="view-records">
+      <div class="month-bar">
+        <button class="nav-small-btn" id="prevMonthBtn" type="button" aria-label="上个月">‹ 上月</button>
+        <div class="month-title" id="selectedMonthLabel">2026年12月</div>
+        <div class="month-nav-group">
+          <button class="nav-small-btn" id="thisMonthBtn" type="button">本月</button>
+          <button class="nav-small-btn" id="nextMonthBtn" type="button" aria-label="下个月">下月 ›</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="metric-label">出勤天数</div>
+          <div class="metric-val" id="statDays">0 天</div>
+          <div class="metric-sub" id="statCompleteSub">完整打卡 0 天</div>
+        </div>
+        <div class="kpi-card">
+          <div class="metric-label">本月累计工时</div>
+          <div class="metric-val text-blue" id="statTotalHours">0.00 h</div>
+          <div class="metric-sub" id="statStdTarget">标准工时 0.0h</div>
+        </div>
+        <div class="kpi-card">
+          <div class="metric-label">日均工时</div>
+          <div class="metric-val" id="statAvgHours">0.00 h</div>
+          <div class="metric-sub">按已下班天数算</div>
+        </div>
+        <div class="kpi-card">
+          <div class="metric-label">加班 / 结余</div>
+          <div class="metric-val" id="statOvertime">0.00 h</div>
+          <div class="metric-sub" id="statOvertimeSub">相对每日标准</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">每日工时分布</h2>
+          <div class="chart-legend">
+            <span><i class="legend-dot" style="background:var(--blue)"></i>达标</span>
+            <span><i class="legend-dot" style="background:var(--green)"></i>加班</span>
+            <span><i class="legend-dot" style="background:var(--orange)"></i>不足</span>
+          </div>
+        </div>
+        <div class="chart-wrap" id="monthlyChartWrap"></div>
+      </div>
+
+      <div class="card-header" style="padding: 4px 2px;">
+        <h2 class="card-title" id="recordListTitle">打卡明细</h2>
+        <button class="pill-btn" id="addRecordInListBtn" type="button">+ 新增补卡</button>
+      </div>
+      <div class="record-list" id="recordList"></div>
+    </section>
+
+    <!-- View 3: Export & Settings -->
+    <section class="view" id="view-settings">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">导出表格（CSV）</h2>
+          <span style="font-size:12px;color:var(--text-muted);">兼容 Excel / Numbers</span>
+        </div>
+        <div class="btn-stack">
+          <button class="btn-block btn-primary" id="exportMonthCsvBtn" type="button">
+            导出当前所选月份 CSV
+          </button>
+          <div class="btn-row-2">
+            <button class="btn-block btn-secondary" id="exportAllCsvBtn" type="button">
+              导出全部 CSV
+            </button>
+            <button class="btn-block btn-secondary" id="copyMonthCsvBtn" type="button">
+              复制本月 CSV
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">工时计算规则</h2>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">标准每日工时（小时）</div>
+            <div class="setting-desc">用于计算每日和每月加班/结余</div>
+          </div>
+          <input class="input-compact" id="settingStdHours" type="number" step="0.5" min="1" max="24" value="8">
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">自动扣除午休</div>
+            <div class="setting-desc">总跨度超过 5 小时时自动扣减</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="settingAutoLunch" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">默认午休时长（分钟）</div>
+            <div class="setting-desc">单日补卡时也可单独覆盖</div>
+          </div>
+          <input class="input-compact" id="settingLunchMin" type="number" step="5" min="0" max="240" value="60">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">数据备份与管理</h2>
+        </div>
+        <div class="btn-stack">
+          <div class="btn-row-2">
+            <button class="btn-block btn-secondary" id="exportJsonBtn" type="button">备份 JSON</button>
+            <button class="btn-block btn-secondary" id="importJsonBtn" type="button">恢复 JSON</button>
+          </div>
+          <input type="file" id="importJsonFile" class="hidden-input" accept="application/json,.json">
+          <div class="btn-row-2">
+            <button class="btn-block btn-secondary" id="loadSampleBtn" type="button">载入示例数据</button>
+            <button class="btn-block btn-danger" id="clearAllBtn" type="button">清空全部记录</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">添加到 iPhone 主屏幕</h2>
+          <span id="offlineStatusBadge" style="font-size:12px;color:var(--text-muted);">检测离线缓存...</span>
+        </div>
+        <ol class="guide-list">
+          <li>将此单个 HTML 文件上传到免费静态托管（如 GitHub Pages、Cloudflare Pages 或 Vercel），获得一个 HTTPS 网址。</li>
+          <li>在 iPhone 上用 <strong>Safari 浏览器</strong>打开该网址。</li>
+          <li>点击底部中间的<strong>「分享」</strong>图标，向下滑动选择<strong>「添加到主屏幕」</strong>即可像原生 App 一样全屏离线使用，永不过期。</li>
+        </ol>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Tab Bar -->
+  <nav class="tab-bar" aria-label="主导航">
+    <div class="tab-bar-inner">
+      <button class="tab-btn active" data-tab="punch" type="button">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <polyline points="12 7 12 12 15.5 14"></polyline>
+        </svg>
+        <span>打卡</span>
+      </button>
+      <button class="tab-btn" data-tab="records" type="button">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span>记录统计</span>
+      </button>
+      <button class="tab-btn" data-tab="settings" type="button">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>导出设置</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Edit / Retroactive Entry Modal -->
+  <div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 id="editModalTitle">补卡 / 修改记录</h2>
+        <button class="icon-btn" id="closeEditModalBtn" type="button" aria-label="关闭">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="editForm">
+        <div class="form-group">
+          <label class="form-label" for="editDate">日期</label>
+          <input class="form-input" id="editDate" type="date" required>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="editClockIn">上班时间</label>
+            <input class="form-input" id="editClockIn" type="time">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editClockOut">下班时间</label>
+            <input class="form-input" id="editClockOut" type="time">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editLunchMin">当日扣除午休（分钟，留空按默认规则）</label>
+          <input class="form-input" id="editLunchMin" type="number" min="0" max="240" step="5" placeholder="留空则按全局规则自动计算">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editNote">备注（可选）</label>
+          <input class="form-input" id="editNote" type="text" maxlength="80" placeholder="例如：外出拜访、居家办公、加班">
+        </div>
+        <div class="btn-stack" style="margin-top:16px;">
+          <button class="btn-block btn-primary" type="submit">保存记录</button>
+          <button class="btn-block btn-danger" id="deleteRecordBtn" type="button" style="display:none;">删除当日记录</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 id="confirmTitle">确认操作</h2>
+      </div>
+      <p id="confirmMessage" style="margin:0 0 18px;font-size:14px;color:var(--text-secondary);line-height:1.55;"></p>
+      <div class="btn-row-2">
+        <button class="btn-block btn-secondary" id="confirmCancelBtn" type="button">取消</button>
+        <button class="btn-block btn-danger" id="confirmOkBtn" type="button">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'ios_punch_clock_records_v1';
+      const SETTINGS_KEY = 'ios_punch_clock_settings_v1';
+      const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+      let memoryFallback = {};
+      function safeGet(key) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? val : (memoryFallback[key] || null);
+        } catch (e) {
+          return memoryFallback[key] || null;
+        }
+      }
+      function safeSet(key, value) {
+        memoryFallback[key] = value;
+        try {
+          window.localStorage.setItem(key, value);
+        } catch (e) {
+          // fallback already stored in memory
+        }
+      }
+
+      const defaultSettings = {
+        stdHours: 8,
+        autoLunch: true,
+        lunchMin: 60,
+        theme: 'light'
+      };
+
+      let records = {};
+      let settings = Object.assign({}, defaultSettings);
+      let activeTab = 'punch';
+      let selectedYearMonth = getTodayYM();
+      let editingDateKey = null;
+      let confirmCallback = null;
+      let clockTimer = null;
+      let toastTimer = null;
+
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function formatDateKey(d) {
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      }
+
+      function getTodayKey() {
+        return formatDateKey(new Date());
+      }
+
+      function getTodayYM() {
+        const d = new Date();
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+      }
+
+      function getNowHM() {
+        const d = new Date();
+        return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+      }
+
+      function parseDateKey(dateStr) {
+        const parts = dateStr.split('-').map(Number);
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function parseHMToMinutes(hm) {
+        if (!hm || typeof hm !== 'string' || hm.indexOf(':') === -1) return null;
+        const parts = hm.split(':').map(Number);
+        if (isNaN(parts[0]) || isNaN(parts[1])) return null;
+        return parts[0] * 60 + parts[1];
+      }
+
+      function calcRecordMetrics(rec) {
+        if (!rec || !rec.clockIn || !rec.clockOut) {
+          return {
+            complete: false,
+            grossMin: 0,
+            lunchMin: 0,
+            netMin: 0,
+            netHours: 0,
+            deltaHours: 0
+          };
+        }
+        const inMin = parseHMToMinutes(rec.clockIn);
+        let outMin = parseHMToMinutes(rec.clockOut);
+        if (inMin === null || outMin === null) {
+          return { complete: false, grossMin: 0, lunchMin: 0, netMin: 0, netHours: 0, deltaHours: 0 };
+        }
+        // Support overnight shift if clockOut < clockIn
+        if (outMin < inMin) {
+          outMin += 24 * 60;
+        }
+        const grossMin = outMin - inMin;
+        let lunchMin = 0;
+        if (rec.lunchOverride !== null && rec.lunchOverride !== undefined && rec.lunchOverride !== '') {
+          lunchMin = Math.max(0, Number(rec.lunchOverride) || 0);
+        } else if (settings.autoLunch && grossMin >= 300) {
+          lunchMin = Math.max(0, Number(settings.lunchMin) || 0);
+        }
+        const netMin = Math.max(0, grossMin - lunchMin);
+        const netHours = netMin / 60;
+        const stdHours = Math.max(0.5, Number(settings.stdHours) || 8);
+        const deltaHours = netHours - stdHours;
+        return {
+          complete: true,
+          grossMin: grossMin,
+          lunchMin: lunchMin,
+          netMin: netMin,
+          netHours: netHours,
+          deltaHours: deltaHours
+        };
+      }
+
+      function formatSignedHours(h) {
+        const fixed = Math.abs(h).toFixed(2);
+        if (Math.abs(h) < 0.005) return '0.00h';
+        return (h > 0 ? '+' : '-') + fixed + 'h';
+      }
+
+      function loadState() {
+        try {
+          const savedRec = safeGet(STORAGE_KEY);
+          if (savedRec) {
+            const parsed = JSON.parse(savedRec);
+            if (parsed && typeof parsed === 'object') records = parsed;
+          }
+        } catch (e) {
+          records = {};
+        }
+        try {
+          const savedSet = safeGet(SETTINGS_KEY);
+          if (savedSet) {
+            const parsed = JSON.parse(savedSet);
+            if (parsed && typeof parsed === 'object') {
+              settings = Object.assign({}, defaultSettings, parsed);
+            }
+          }
+        } catch (e) {
+          settings = Object.assign({}, defaultSettings);
+        }
+      }
+
+      function saveRecords() {
+        safeSet(STORAGE_KEY, JSON.stringify(records));
+      }
+
+      function saveSettings() {
+        safeSet(SETTINGS_KEY, JSON.stringify(settings));
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2400);
+      }
+
+      function applyTheme() {
+        const isDark = settings.theme === 'dark';
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        const themeColor = document.getElementById('themeColorMeta');
+        const statusBar = document.getElementById('iosStatusBarMeta');
+        if (themeColor) themeColor.setAttribute('content', isDark ? '#000000' : '#F2F2F7');
+        if (statusBar) statusBar.setAttribute('content', isDark ? 'black-translucent' : 'default');
+        const icon = document.getElementById('themeIcon');
+        if (icon) {
+          icon.innerHTML = isDark
+            ? '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>'
+            : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+        }
+      }
+
+      function setupPwaAssets() {
+        if (window.location.protocol === 'https:' || window.location.hostname === 'localhost') {
+          return;
+        }
+        try {
+          // Generate crisp 180x180 PNG apple-touch-icon on canvas for iOS Home Screen
+          const canvas = document.createElement('canvas');
+          canvas.width = 180;
+          canvas.height = 180;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            const grad = ctx.createLinearGradient(0, 0, 180, 180);
+            grad.addColorStop(0, '#0A84FF');
+            grad.addColorStop(1, '#0055D4');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 180, 180);
+
+            // Clock ring
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 12;
+            ctx.beginPath();
+            ctx.arc(90, 90, 52, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Clock hands
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(90, 90);
+            ctx.lineTo(90, 56);
+            ctx.moveTo(90, 90);
+            ctx.lineTo(116, 102);
+            ctx.stroke();
+
+            const pngUrl = canvas.toDataURL('image/png');
+            const appleIcon = document.getElementById('appleTouchIcon');
+            if (appleIcon) appleIcon.setAttribute('href', pngUrl);
+
+            const manifestObj = {
+              name: '上下班打卡',
+              short_name: '打卡',
+              start_url: '.',
+              display: 'standalone',
+              background_color: '#F2F2F7',
+              theme_color: '#007AFF',
+              icons: [{ src: pngUrl, sizes: '180x180', type: 'image/png' }]
+            };
+            const manifestLink = document.getElementById('pwaManifestLink');
+            if (manifestLink) {
+              manifestLink.setAttribute('href', 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj)));
+            }
+          }
+        } catch (e) {
+          // Non-critical in restricted environments
+        }
+      }
+
+      function getMonthStats(ym) {
+        const keys = Object.keys(records)
+          .filter(function (k) { return k.indexOf(ym + '-') === 0; })
+          .sort();
+        let totalDays = 0;
+        let completeDays = 0;
+        let totalNetHours = 0;
+        let totalDeltaHours = 0;
+        keys.forEach(function (k) {
+          const rec = records[k];
+          if (rec && (rec.clockIn || rec.clockOut)) {
+            totalDays += 1;
+            const m = calcRecordMetrics(rec);
+            if (m.complete) {
+              completeDays += 1;
+              totalNetHours += m.netHours;
+              totalDeltaHours += m.deltaHours;
+            }
+          }
+        });
+        const avgHours = completeDays > 0 ? totalNetHours / completeDays : 0;
+        const stdTarget = completeDays * (Number(settings.stdHours) || 8);
+        return {
+          keys: keys,
+          totalDays: totalDays,
+          completeDays: completeDays,
+          totalNetHours: totalNetHours,
+          avgHours: avgHours,
+          totalDeltaHours: totalDeltaHours,
+          stdTarget: stdTarget
+        };
+      }
+
+      function updateLiveClock() {
+        const now = new Date();
+        const clockEl = document.getElementById('liveClock');
+        const dateEl = document.getElementById('liveDate');
+        if (clockEl) {
+          clockEl.textContent = pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ':' + pad2(now.getSeconds());
+        }
+        if (dateEl) {
+          dateEl.textContent = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日 ' + WEEKDAYS[now.getDay()];
+        }
+        // Refresh elapsed working duration if currently clocked in
+        const todayKey = getTodayKey();
+        const rec = records[todayKey];
+        if (rec && rec.clockIn && !rec.clockOut) {
+          const inMin = parseHMToMinutes(rec.clockIn);
+          const nowMin = now.getHours() * 60 + now.getMinutes();
+          if (inMin !== null) {
+            let diff = nowMin - inMin;
+            if (diff < 0) diff += 24 * 60;
+            const h = Math.floor(diff / 60);
+            const m = diff % 60;
+            const statusText = document.getElementById('statusText');
+            if (statusText) statusText.textContent = '工作中 · 已持续 ' + h + '小时' + m + '分';
+          }
+        }
+      }
+
+      function renderTodayView() {
+        const todayKey = getTodayKey();
+        const rec = records[todayKey] || null;
+        const metrics = calcRecordMetrics(rec);
+
+        const statusPill = document.getElementById('statusPill');
+        const statusText = document.getElementById('statusText');
+        const btn = document.getElementById('mainPunchBtn');
+        const btnLabel = document.getElementById('punchBtnLabel');
+        const btnSub = document.getElementById('punchBtnSub');
+
+        statusPill.className = 'status-pill';
+        btn.className = 'punch-btn';
+
+        if (!rec || !rec.clockIn) {
+          btn.classList.add('mode-in');
+          btnLabel.textContent = '上班打卡';
+          btnSub.textContent = '记录当前时间';
+          statusText.textContent = '今日尚未打卡';
+        } else if (rec.clockIn && !rec.clockOut) {
+          statusPill.classList.add('working');
+          btn.classList.add('mode-out');
+          btnLabel.textContent = '下班打卡';
+          btnSub.textContent = '上班 ' + rec.clockIn;
+          updateLiveClock();
+        } else {
+          statusPill.classList.add('done');
+          btn.classList.add('mode-done');
+          btnLabel.textContent = '更新下班';
+          btnSub.textContent = '已打 ' + rec.clockOut;
+          statusText.textContent = '今日已完成打卡 · 净工时 ' + metrics.netHours.toFixed(2) + 'h';
+        }
+
+        document.getElementById('todayInVal').textContent = (rec && rec.clockIn) ? rec.clockIn : '--:--';
+        document.getElementById('todayInSub').textContent = (rec && rec.clockIn) ? '已签到' : '未记录';
+        document.getElementById('todayOutVal').textContent = (rec && rec.clockOut) ? rec.clockOut : '--:--';
+        document.getElementById('todayOutSub').textContent = (rec && rec.clockOut) ? ('扣午休 ' + metrics.lunchMin + 'm') : '未记录';
+
+        const hoursEl = document.getElementById('todayHoursVal');
+        const deltaEl = document.getElementById('todayDeltaSub');
+        hoursEl.textContent = metrics.complete ? (metrics.netHours.toFixed(2) + 'h') : '0.00h';
+        if (metrics.complete) {
+          deltaEl.textContent = '结余 ' + formatSignedHours(metrics.deltaHours);
+          deltaEl.style.color = metrics.deltaHours >= 0 ? 'var(--green)' : 'var(--orange)';
+        } else {
+          deltaEl.textContent = '标准 ' + settings.stdHours + 'h';
+          deltaEl.style.color = 'var(--text-muted)';
+        }
+
+        document.getElementById('todayRuleHint').textContent = settings.autoLunch
+          ? ('满5h自动扣午休 ' + settings.lunchMin + ' 分钟')
+          : '不自动扣午休';
+
+        const noteBar = document.getElementById('todayNoteBar');
+        const noteText = document.getElementById('todayNoteText');
+        if (rec && rec.note) {
+          noteBar.style.display = 'flex';
+          noteText.textContent = '备注：' + rec.note;
+        } else {
+          noteBar.style.display = 'none';
+        }
+
+        // Home monthly snapshot
+        const currentYM = getTodayYM();
+        const ymParts = currentYM.split('-');
+        document.getElementById('homeMonthLabel').textContent = ymParts[0] + '年' + Number(ymParts[1]) + '月概览';
+        const mStats = getMonthStats(currentYM);
+        document.getElementById('homeMonthDays').textContent = mStats.totalDays + ' 天';
+        document.getElementById('homeMonthHours').textContent = mStats.totalNetHours.toFixed(1) + 'h';
+        const otEl = document.getElementById('homeMonthOvertime');
+        otEl.textContent = formatSignedHours(mStats.totalDeltaHours);
+        otEl.className = 'metric-val ' + (mStats.totalDeltaHours > 0.005 ? 'text-green' : (mStats.totalDeltaHours < -0.005 ? 'text-orange' : ''));
+      }
+
+      function renderMonthlyChart(ym) {
+        const wrap = document.getElementById('monthlyChartWrap');
+        const parts = ym.split('-').map(Number);
+        const daysInMonth = new Date(parts[0], parts[1], 0).getDate();
+        const stdHours = Math.max(0.5, Number(settings.stdHours) || 8);
+
+        let maxH = Math.max(stdHours + 2, 10);
+        const dayData = [];
+        for (let d = 1; d <= daysInMonth; d++) {
+          const key = ym + '-' + pad2(d);
+          const rec = records[key];
+          const m = calcRecordMetrics(rec);
+          if (m.complete && m.netHours > maxH) maxH = Math.ceil(m.netHours + 1);
+          dayData.push({ day: d, key: key, hours: m.complete ? m.netHours : 0, complete: m.complete });
+        }
+
+        const svgW = Math.max(320, daysInMonth * 14 + 28);
+        const svgH = 136;
+        const padLeft = 24;
+        const padRight = 8;
+        const padTop = 14;
+        const padBottom = 22;
+        const plotH = svgH - padTop - padBottom;
+        const barStep = (svgW - padLeft - padRight) / daysInMonth;
+        const barW = Math.max(6, barStep - 4);
+
+        const stdY = padTop + plotH * (1 - stdHours / maxH);
+
+        let barsSvg = '';
+        dayData.forEach(function (item, idx) {
+          const x = padLeft + idx * barStep + (barStep - barW) / 2;
+          const h = item.complete ? Math.max(3, (item.hours / maxH) * plotH) : 3;
+          const y = padTop + plotH - h;
+          let fill = 'var(--border)';
+          if (item.complete) {
+            if (item.hours > stdHours + 0.05) fill = 'var(--green)';
+            else if (item.hours < stdHours - 0.05) fill = 'var(--orange)';
+            else fill = 'var(--blue)';
+          }
+          barsSvg += '<rect class="chart-bar" data-date="' + item.key + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" fill="' + fill + '" style="cursor:pointer;"><title>' + item.key + ': ' + (item.complete ? item.hours.toFixed(2) + 'h' : '无完整记录') + '</title></rect>';
+          if (item.day === 1 || item.day % 5 === 0 || item.day === daysInMonth) {
+            barsSvg += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (svgH - 6) + '" text-anchor="middle" font-size="10" fill="var(--text-muted)">' + item.day + '</text>';
+          }
+        });
+
+        const svg = '<svg width="100%" viewBox="0 0 ' + svgW + ' ' + svgH + '" style="display:block;min-width:300px;">'
+          + '<line x1="' + padLeft + '" y1="' + stdY.toFixed(1) + '" x2="' + (svgW - padRight) + '" y2="' + stdY.toFixed(1) + '" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="3,3" opacity="0.6" />'
+          + '<text x="' + (padLeft - 4) + '" y="' + (stdY + 3).toFixed(1) + '" text-anchor="end" font-size="9" fill="var(--text-muted)">' + stdHours + 'h</text>'
+          + '<text x="' + (padLeft - 4) + '" y="' + (padTop + 4) + '" text-anchor="end" font-size="9" fill="var(--text-muted)">' + Math.round(maxH) + 'h</text>'
+          + barsSvg
+          + '</svg>';
+
+        wrap.innerHTML = svg;
+        wrap.querySelectorAll('.chart-bar').forEach(function (bar) {
+          bar.addEventListener('click', function () {
+            openEditModal(bar.getAttribute('data-date'));
+          });
+        });
+      }
+
+      function renderRecordsView() {
+        const parts = selectedYearMonth.split('-');
+        document.getElementById('selectedMonthLabel').textContent = parts[0] + '年' + Number(parts[1]) + '月';
+        const stats = getMonthStats(selectedYearMonth);
+
+        document.getElementById('statDays').textContent = stats.totalDays + ' 天';
+        document.getElementById('statCompleteSub').textContent = '完整打卡 ' + stats.completeDays + ' 天';
+        document.getElementById('statTotalHours').textContent = stats.totalNetHours.toFixed(2) + ' h';
+        document.getElementById('statStdTarget').textContent = '标准工时 ' + stats.stdTarget.toFixed(1) + 'h';
+        document.getElementById('statAvgHours').textContent = stats.avgHours.toFixed(2) + ' h';
+
+        const otEl = document.getElementById('statOvertime');
+        otEl.textContent = formatSignedHours(stats.totalDeltaHours);
+        otEl.className = 'metric-val ' + (stats.totalDeltaHours > 0.005 ? 'text-green' : (stats.totalDeltaHours < -0.005 ? 'text-orange' : ''));
+        document.getElementById('statOvertimeSub').textContent = '标准 ' + settings.stdHours + 'h/天';
+
+        renderMonthlyChart(selectedYearMonth);
+
+        const listEl = document.getElementById('recordList');
+        const revKeys = stats.keys.slice().reverse();
+        document.getElementById('recordListTitle').textContent = '打卡明细（' + revKeys.length + ' 条）';
+
+        if (revKeys.length === 0) {
+          listEl.innerHTML = '<div class="card empty-state">'
+            + '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="opacity:0.45;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>'
+            + '<p>本月暂无打卡记录。<br>你可以点击右上角「+」补卡，或去「导出设置」载入示例数据体验图表。</p>'
+            + '<button class="pill-btn" id="emptyAddBtn" type="button">+ 为本月补卡</button>'
+            + '</div>';
+          const emptyAdd = document.getElementById('emptyAddBtn');
+          if (emptyAdd) {
+            emptyAdd.addEventListener('click', function () {
+              const defaultDay = selectedYearMonth === getTodayYM() ? getTodayKey() : (selectedYearMonth + '-01');
+              openEditModal(defaultDay);
+            });
+          }
+          return;
+        }
+
+        let html = '';
+        revKeys.forEach(function (k) {
+          const rec = records[k];
+          const dt = parseDateKey(k);
+          const wdIdx = dt.getDay();
+          const isWeekend = wdIdx === 0 || wdIdx === 6;
+          const m = calcRecordMetrics(rec);
+          const timeText = '上班 ' + (rec.clockIn || '--:--') + '  →  下班 ' + (rec.clockOut || '--:--')
+            + (m.complete && m.lunchMin > 0 ? (' · 扣' + m.lunchMin + 'm') : '');
+          const noteHtml = rec.note ? ('<div class="record-note">备注：' + escapeHtml(rec.note) + '</div>') : '';
+
+          let badgeHtml = '<span class="delta-badge delta-pending">待打下班</span>';
+          let hoursText = '--';
+          if (m.complete) {
+            hoursText = m.netHours.toFixed(2) + 'h';
+            const cls = m.deltaHours >= -0.005 ? 'delta-pos' : 'delta-neg';
+            badgeHtml = '<span class="delta-badge ' + cls + '">' + formatSignedHours(m.deltaHours) + '</span>';
+          }
+
+          html += '<div class="record-item" data-date="' + k + '">'
+            + '<div class="record-left">'
+            + '<div class="record-date-row">'
+            + '<span class="record-date">' + k + '</span>'
+            + '<span class="weekday-tag' + (isWeekend ? ' weekend' : '') + '">' + WEEKDAYS[wdIdx] + '</span>'
+            + '</div>'
+            + '<div class="record-times">' + timeText + '</div>'
+            + noteHtml
+            + '</div>'
+            + '<div class="record-right">'
+            + '<div class="record-hours">' + hoursText + '</div>'
+            + badgeHtml
+            + '</div>'
+            + '</div>';
+        });
+
+        listEl.innerHTML = html;
+        listEl.querySelectorAll('.record-item').forEach(function (item) {
+          item.addEventListener('click', function () {
+            openEditModal(item.getAttribute('data-date'));
+          });
+        });
+      }
+
+      function renderSettingsView() {
+        document.getElementById('settingStdHours').value = settings.stdHours;
+        document.getElementById('settingAutoLunch').checked = !!settings.autoLunch;
+        document.getElementById('settingLunchMin').value = settings.lunchMin;
+        const parts = selectedYearMonth.split('-');
+        document.getElementById('exportMonthCsvBtn').textContent = '导出 ' + parts[0] + '年' + Number(parts[1]) + '月 CSV';
+      }
+
+      function renderAll() {
+        applyTheme();
+        renderTodayView();
+        renderRecordsView();
+        renderSettingsView();
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('.view').forEach(function (v) {
+          v.classList.remove('active');
+        });
+        const target = document.getElementById('view-' + tab);
+        if (target) target.classList.add('active');
+
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
+        });
+
+        const titles = {
+          punch: ['今日打卡', '个人上下班工时助手'],
+          records: ['记录与统计', '点击任意日期可补卡或修改'],
+          settings: ['导出与设置', '数据仅保存在本机浏览器']
+        };
+        document.getElementById('headerTitle').textContent = titles[tab][0];
+        document.getElementById('headerSubtitle').textContent = titles[tab][1];
+        renderAll();
+      }
+
+      function handleMainPunch() {
+        const todayKey = getTodayKey();
+        const nowHM = getNowHM();
+        const existing = records[todayKey] || { clockIn: '', clockOut: '', lunchOverride: null, note: '' };
+
+        if (!existing.clockIn) {
+          existing.clockIn = nowHM;
+          records[todayKey] = existing;
+          saveRecords();
+          renderAll();
+          showToast('上班打卡成功：' + nowHM);
+        } else if (!existing.clockOut) {
+          existing.clockOut = nowHM;
+          records[todayKey] = existing;
+          saveRecords();
+          renderAll();
+          const m = calcRecordMetrics(existing);
+          showToast('下班打卡成功：' + nowHM + '（净工时 ' + m.netHours.toFixed(2) + 'h）');
+        } else {
+          existing.clockOut = nowHM;
+          records[todayKey] = existing;
+          saveRecords();
+          renderAll();
+          const m = calcRecordMetrics(existing);
+          showToast('已更新下班时间为 ' + nowHM + '（净工时 ' + m.netHours.toFixed(2) + 'h）');
+        }
+      }
+
+      function openEditModal(dateKey) {
+        const key = dateKey || getTodayKey();
+        editingDateKey = key;
+        const rec = records[key] || null;
+        document.getElementById('editModalTitle').textContent = rec ? ('修改记录 · ' + key) : ('补卡 · ' + key);
+        document.getElementById('editDate').value = key;
+        document.getElementById('editClockIn').value = rec ? (rec.clockIn || '') : '09:00';
+        document.getElementById('editClockOut').value = rec ? (rec.clockOut || '') : '18:00';
+        document.getElementById('editLunchMin').value = (rec && rec.lunchOverride !== null && rec.lunchOverride !== undefined) ? rec.lunchOverride : '';
+        document.getElementById('editNote').value = rec ? (rec.note || '') : '';
+        document.getElementById('deleteRecordBtn').style.display = rec ? 'inline-flex' : 'none';
+        document.getElementById('editModal').classList.add('open');
+      }
+
+      function closeEditModal() {
+        document.getElementById('editModal').classList.remove('open');
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        confirmCallback = onConfirm;
+        document.getElementById('confirmModal').classList.add('open');
+      }
+
+      function closeConfirm() {
+        document.getElementById('confirmModal').classList.remove('open');
+        confirmCallback = null;
+      }
+
+      function shiftMonth(delta) {
+        const parts = selectedYearMonth.split('-').map(Number);
+        const dt = new Date(parts[0], parts[1] - 1 + delta, 1);
+        selectedYearMonth = dt.getFullYear() + '-' + pad2(dt.getMonth() + 1);
+        renderAll();
+      }
+
+      function csvEscape(val) {
+        const s = String(val === null || val === undefined ? '' : val);
+        if (s.indexOf(',') !== -1 || s.indexOf('"') !== -1 || s.indexOf('\n') !== -1) {
+          return '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+      }
+
+      function buildCsvContent(ymFilter) {
+        const keys = Object.keys(records)
+          .filter(function (k) {
+            return !ymFilter || k.indexOf(ymFilter + '-') === 0;
+          })
+          .sort();
+        const header = ['日期', '星期', '上班时间', '下班时间', '午休扣除(分钟)', '净工时(小时)', '加班/结余(小时)', '备注'];
+        const rows = [header.join(',')];
+        let sumHours = 0;
+        let sumDelta = 0;
+        let completeCount = 0;
+
+        keys.forEach(function (k) {
+          const rec = records[k];
+          if (!rec) return;
+          const dt = parseDateKey(k);
+          const m = calcRecordMetrics(rec);
+          if (m.complete) {
+            sumHours += m.netHours;
+            sumDelta += m.deltaHours;
+            completeCount += 1;
+          }
+          rows.push([
+            k,
+            WEEKDAYS[dt.getDay()],
+            rec.clockIn || '',
+            rec.clockOut || '',
+            m.complete ? m.lunchMin : '',
+            m.complete ? m.netHours.toFixed(2) : '',
+            m.complete ? m.deltaHours.toFixed(2) : '',
+            rec.note || ''
+          ].map(csvEscape).join(','));
+        });
+
+        rows.push([
+          '汇总',
+          completeCount + '天完整',
+          '',
+          '',
+          '',
+          sumHours.toFixed(2),
+          sumDelta.toFixed(2),
+          '标准每日' + settings.stdHours + '小时'
+        ].map(csvEscape).join(','));
+
+        return '\uFEFF' + rows.join('\r\n');
+      }
+
+      function triggerDownload(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast('已复制 CSV 内容到剪贴板');
+          }).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('已复制 CSV 内容到剪贴板');
+        } catch (e) {
+          showToast('复制失败，请使用导出文件按钮');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function loadSampleData() {
+        const now = new Date();
+        const ym = selectedYearMonth;
+        const parts = ym.split('-').map(Number);
+        const maxDay = (ym === getTodayYM()) ? Math.max(1, now.getDate() - 1) : 18;
+        const samples = [
+          ['08:56', '18:12', ''],
+          ['09:05', '19:30', '项目发布加班'],
+          ['08:52', '18:05', ''],
+          ['09:10', '17:45', '提前请假处理家事'],
+          ['08:58', '18:40', '周会复盘'],
+          ['09:02', '18:15', ''],
+          ['08:50', '20:10', '需求联调']
+        ];
+        let added = 0;
+        for (let d = 1; d <= Math.min(maxDay, 14); d++) {
+          const dt = new Date(parts[0], parts[1] - 1, d);
+          if (dt.getDay() === 0 || dt.getDay() === 6) continue;
+          const key = ym + '-' + pad2(d);
+          if (!records[key]) {
+            const s = samples[added % samples.length];
+            records[key] = { clockIn: s[0], clockOut: s[1], lunchOverride: null, note: s[2] };
+            added++;
+          }
+        }
+        if (added === 0) {
+          // If today is the 1st of the month, add sample for yesterday in previous month and switch or add today
+          const key = ym + '-01';
+          records[key] = { clockIn: '08:55', clockOut: '18:20', lunchOverride: null, note: '示例打卡记录' };
+          added = 1;
+        }
+        saveRecords();
+        renderAll();
+        showToast('已载入 ' + added + ' 条示例打卡记录');
+      }
+
+      // Bind events
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchTab(btn.getAttribute('data-tab'));
+        });
+      });
+
+      document.getElementById('mainPunchBtn').addEventListener('click', handleMainPunch);
+      document.getElementById('editTodayBtn').addEventListener('click', function () { openEditModal(getTodayKey()); });
+      document.getElementById('todayNoteEditBtn').addEventListener('click', function () { openEditModal(getTodayKey()); });
+      document.getElementById('retroPunchBtn').addEventListener('click', function () { openEditModal(getTodayKey()); });
+      document.getElementById('quickAddBtn').addEventListener('click', function () {
+        const defaultDay = (activeTab === 'records' && selectedYearMonth !== getTodayYM())
+          ? (selectedYearMonth + '-01')
+          : getTodayKey();
+        openEditModal(defaultDay);
+      });
+      document.getElementById('addRecordInListBtn').addEventListener('click', function () {
+        const defaultDay = selectedYearMonth === getTodayYM() ? getTodayKey() : (selectedYearMonth + '-01');
+        openEditModal(defaultDay);
+      });
+      document.getElementById('goRecordsBtn').addEventListener('click', function () { switchTab('records'); });
+
+      document.getElementById('themeToggleBtn').addEventListener('click', function () {
+        settings.theme = settings.theme === 'dark' ? 'light' : 'dark';
+        saveSettings();
+        applyTheme();
+      });
+
+      document.getElementById('prevMonthBtn').addEventListener('click', function () { shiftMonth(-1); });
+      document.getElementById('nextMonthBtn').addEventListener('click', function () { shiftMonth(1); });
+      document.getElementById('thisMonthBtn').addEventListener('click', function () {
+        selectedYearMonth = getTodayYM();
+        renderAll();
+      });
+
+      // Edit Modal events
+      document.getElementById('closeEditModalBtn').addEventListener('click', closeEditModal);
+      document.getElementById('editModal').addEventListener('click', function (e) {
+        if (e.target === this) closeEditModal();
+      });
+      document.getElementById('editDate').addEventListener('change', function () {
+        const newKey = this.value;
+        if (!newKey) return;
+        editingDateKey = newKey;
+        const rec = records[newKey];
+        document.getElementById('editModalTitle').textContent = rec ? ('修改记录 · ' + newKey) : ('补卡 · ' + newKey);
+        document.getElementById('editClockIn').value = rec ? (rec.clockIn || '') : '09:00';
+        document.getElementById('editClockOut').value = rec ? (rec.clockOut || '') : '18:00';
+        document.getElementById('editLunchMin').value = (rec && rec.lunchOverride !== null && rec.lunchOverride !== undefined) ? rec.lunchOverride : '';
+        document.getElementById('editNote').value = rec ? (rec.note || '') : '';
+        document.getElementById('deleteRecordBtn').style.display = rec ? 'inline-flex' : 'none';
+      });
+
+      document.getElementById('editForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const dateKey = document.getElementById('editDate').value;
+        const clockIn = document.getElementById('editClockIn').value;
+        const clockOut = document.getElementById('editClockOut').value;
+        const lunchRaw = document.getElementById('editLunchMin').value.trim();
+        const note = document.getElementById('editNote').value.trim();
+
+        if (!dateKey) {
+          showToast('请选择日期');
+          return;
+        }
+        if (!clockIn && !clockOut) {
+          showToast('请至少填写上班或下班时间');
+          return;
+        }
+        records[dateKey] = {
+          clockIn: clockIn,
+          clockOut: clockOut,
+          lunchOverride: lunchRaw === '' ? null : Math.max(0, Number(lunchRaw) || 0),
+          note: note
+        };
+        selectedYearMonth = dateKey.slice(0, 7);
+        saveRecords();
+        closeEditModal();
+        renderAll();
+        showToast('已保存 ' + dateKey + ' 的打卡记录');
+      });
+
+      document.getElementById('deleteRecordBtn').addEventListener('click', function () {
+        const targetDate = document.getElementById('editDate').value || editingDateKey;
+        if (!targetDate || !records[targetDate]) return;
+        openConfirm('删除记录', '确定要删除 ' + targetDate + ' 的打卡记录吗？删除后无法恢复。', function () {
+          delete records[targetDate];
+          saveRecords();
+          closeEditModal();
+          renderAll();
+          showToast('已删除 ' + targetDate + ' 的记录');
+        });
+      });
+
+      // Confirm Modal events
+      document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+      document.getElementById('confirmModal').addEventListener('click', function (e) {
+        if (e.target === this) closeConfirm();
+      });
+      document.getElementById('confirmOkBtn').addEventListener('click', function () {
+        const cb = confirmCallback;
+        closeConfirm();
+        if (typeof cb === 'function') cb();
+      });
+
+      // Settings events
+      document.getElementById('settingStdHours').addEventListener('change', function () {
+        const val = parseFloat(this.value);
+        settings.stdHours = (!isNaN(val) && val >= 1 && val <= 24) ? val : 8;
+        this.value = settings.stdHours;
+        saveSettings();
+        renderAll();
+        showToast('标准工时已更新为 ' + settings.stdHours + ' 小时');
+      });
+
+      document.getElementById('settingAutoLunch').addEventListener('change', function () {
+        settings.autoLunch = this.checked;
+        saveSettings();
+        renderAll();
+      });
+
+      document.getElementById('settingLunchMin').addEventListener('change', function () {
+        const val = parseInt(this.value, 10);
+        settings.lunchMin = (!isNaN(val) && val >= 0 && val <= 240) ? val : 60;
+        this.value = settings.lunchMin;
+        saveSettings();
+        renderAll();
+        showToast('默认午休已更新为 ' + settings.lunchMin + ' 分钟');
+      });
+
+      // Export & Backup events
+      document.getElementById('exportMonthCsvBtn').addEventListener('click', function () {
+        const csv = buildCsvContent(selectedYearMonth);
+        triggerDownload('打卡记录_' + selectedYearMonth + '.csv', csv, 'text/csv;charset=utf-8;');
+        showToast('已导出 ' + selectedYearMonth + ' CSV 文件');
+      });
+
+      document.getElementById('exportAllCsvBtn').addEventListener('click', function () {
+        const csv = buildCsvContent(null);
+        triggerDownload('打卡记录_全部_' + getTodayKey() + '.csv', csv, 'text/csv;charset=utf-8;');
+        showToast('已导出全部打卡记录 CSV');
+      });
+
+      document.getElementById('copyMonthCsvBtn').addEventListener('click', function () {
+        const csv = buildCsvContent(selectedYearMonth).replace(/^\uFEFF/, '');
+        copyText(csv);
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', function () {
+        const payload = JSON.stringify({ records: records, settings: settings, exportedAt: new Date().toISOString() }, null, 2);
+        triggerDownload('打卡备份_' + getTodayKey() + '.json', payload, 'application/json;charset=utf-8;');
+        showToast('已导出 JSON 备份文件');
+      });
+
+      document.getElementById('importJsonBtn').addEventListener('click', function () {
+        document.getElementById('importJsonFile').click();
+      });
+
+      document.getElementById('importJsonFile').addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || '{}'));
+            if (parsed.records && typeof parsed.records === 'object') {
+              records = Object.assign({}, records, parsed.records);
+              saveRecords();
+            }
+            if (parsed.settings && typeof parsed.settings === 'object') {
+              settings = Object.assign({}, defaultSettings, parsed.settings);
+              saveSettings();
+            }
+            renderAll();
+            showToast('备份恢复成功');
+          } catch (err) {
+            showToast('JSON 文件格式无效');
+          }
+        };
+        reader.readAsText(file);
+        this.value = '';
+      });
+
+      document.getElementById('loadSampleBtn').addEventListener('click', loadSampleData);
+
+      document.getElementById('clearAllBtn').addEventListener('click', function () {
+        openConfirm('清空全部记录', '确定要清空本机保存的所有上下班打卡记录吗？建议先点击“备份 JSON”或导出 CSV。', function () {
+          records = {};
+          saveRecords();
+          renderAll();
+          showToast('已清空全部记录');
+        });
+      });
+
+      function registerOfflineWorker() {
+        const badge = document.getElementById('offlineStatusBadge');
+        if (!('serviceWorker' in navigator)) {
+          if (badge) badge.textContent = '当前浏览器不支持离线缓存';
+          return;
+        }
+        if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost') {
+          if (badge) badge.textContent = '部署到 HTTPS 后自动启用离线';
+          return;
+        }
+        navigator.serviceWorker.register('./sw.js').then(function () {
+          if (badge) {
+            badge.textContent = '断网离线缓存已就绪';
+            badge.style.color = 'var(--green)';
+          }
+        }).catch(function () {
+          if (badge) badge.textContent = '离线缓存注册失败';
+        });
+      }
+
+      // Init
+      loadState();
+      registerOfflineWorker();
+      setupPwaAssets();
+      renderAll();
+      updateLiveClock();
+      if (clockTimer) clearInterval(clockTimer);
+      clockTimer = setInterval(updateLiveClock, 1000);
+    })();
+  </script>
+</body>
+</html>

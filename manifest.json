@@ -1,0 +1,22 @@
+{
+  "name": "上下班打卡",
+  "short_name": "上下班打卡",
+  "description": "个人上下班时间记录、工时统计与 CSV 导出",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2F2F7",
+  "theme_color": "#007AFF",
+  "icons": [
+    {
+      "src": "./icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
