@@ -1,4 +1,4 @@
-const CACHE_NAME = 'punch-clock-offline-v2';
+const CACHE_NAME = 'punch-clock-offline-v4';
 const PRECACHE_URLS = [
   './',
   './index.html',

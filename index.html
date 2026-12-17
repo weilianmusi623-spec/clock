@@ -25,6 +25,8 @@
       --green-soft: rgba(52, 199, 89, 0.14);
       --orange: #FF9500;
       --orange-soft: rgba(255, 149, 0, 0.14);
+      --purple: #AF52DE;
+      --purple-soft: rgba(175, 82, 222, 0.14);
       --red: #FF3B30;
       --red-soft: rgba(255, 59, 48, 0.12);
       --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
@@ -48,6 +50,8 @@
       --green-soft: rgba(48, 209, 88, 0.2);
       --orange: #FF9F0A;
       --orange-soft: rgba(255, 159, 10, 0.2);
+      --purple: #BF5AF2;
+      --purple-soft: rgba(191, 90, 242, 0.22);
       --red: #FF453A;
       --red-soft: rgba(255, 69, 58, 0.2);
       --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
@@ -149,6 +153,7 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 12px;
+      gap: 8px;
     }
 
     .card-title {
@@ -157,10 +162,94 @@
       margin: 0;
     }
 
+    /* Overnight Banner */
+    .overnight-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--purple-soft);
+      border: 1px solid rgba(175, 82, 222, 0.25);
+      color: var(--text);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .overnight-banner.show {
+      display: flex;
+    }
+
+    .overnight-btn {
+      flex-shrink: 0;
+      border: none;
+      background: var(--purple);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Shift Selector Segmented Control */
+    .shift-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .shift-chip {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      padding: 8px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .shift-chip .shift-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .shift-chip .shift-time {
+      font-size: 10px;
+      opacity: 0.82;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .shift-chip.active {
+      background: var(--surface);
+      color: var(--blue);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .shift-chip[data-shift="middle"].active {
+      color: var(--orange);
+    }
+
+    .shift-chip[data-shift="night"].active {
+      color: var(--purple);
+    }
+
     /* Punch Hero Card */
     .punch-hero {
       text-align: center;
-      padding: 24px 18px 22px;
+      padding: 18px 18px 22px;
     }
 
     .live-clock {
@@ -181,7 +270,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      margin-top: 14px;
+      margin-top: 12px;
       padding: 6px 14px;
       border-radius: 999px;
       font-size: 13px;
@@ -208,14 +297,14 @@
     }
 
     .punch-btn-wrap {
-      margin: 22px auto 14px;
+      margin: 20px auto 14px;
       display: flex;
       justify-content: center;
     }
 
     .punch-btn {
-      width: 156px;
-      height: 156px;
+      width: 158px;
+      height: 158px;
       border-radius: 50%;
       border: none;
       color: #FFFFFF;
@@ -229,6 +318,7 @@
       transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
       position: relative;
       user-select: none;
+      padding: 0 12px;
     }
 
     .punch-btn.mode-in {
@@ -251,14 +341,14 @@
     }
 
     .punch-btn-label {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 700;
       letter-spacing: 0.02em;
     }
 
     .punch-btn-sub {
-      font-size: 13px;
-      opacity: 0.9;
+      font-size: 12px;
+      opacity: 0.92;
       font-variant-numeric: tabular-nums;
     }
 
@@ -267,6 +357,7 @@
       justify-content: center;
       gap: 10px;
       margin-top: 8px;
+      flex-wrap: wrap;
     }
 
     .pill-btn {
@@ -453,8 +544,9 @@
     .record-date-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 4px;
+      flex-wrap: wrap;
     }
 
     .record-date {
@@ -476,6 +568,17 @@
       background: var(--orange-soft);
       color: var(--orange);
     }
+
+    .shift-badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .shift-badge.morning { background: var(--blue-soft); color: var(--blue); }
+    .shift-badge.middle { background: var(--orange-soft); color: var(--orange); }
+    .shift-badge.night { background: var(--purple-soft); color: var(--purple); }
 
     .record-times {
       font-size: 13px;
@@ -846,7 +949,7 @@
     <header class="top-bar">
       <div class="app-title-group">
         <h1 id="headerTitle">今日打卡</h1>
-        <div class="app-subtitle" id="headerSubtitle">个人上下班工时助手</div>
+        <div class="app-subtitle" id="headerSubtitle">个人上下班工时助手（三班次自动扣休）</div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
         <button class="icon-btn" id="quickAddBtn" type="button" title="补卡或添加记录" aria-label="补卡">
@@ -865,7 +968,27 @@
 
     <!-- View 1: Today Punch -->
     <section class="view active" id="view-punch">
+      <div class="overnight-banner" id="overnightBanner">
+        <span id="overnightText">昨日班次尚未打下班卡</span>
+        <button class="overnight-btn" id="overnightPunchOutBtn" type="button">打昨日下班卡</button>
+      </div>
+
       <div class="card punch-hero">
+        <div class="shift-selector" id="homeShiftSelector" role="radiogroup" aria-label="今日班次">
+          <button class="shift-chip active" data-shift="morning" type="button">
+            <span class="shift-name">早班</span>
+            <span class="shift-time">08:00-17:00 · 休1h</span>
+          </button>
+          <button class="shift-chip" data-shift="middle" type="button">
+            <span class="shift-name">中班</span>
+            <span class="shift-time">10:30-23:30 · 休5h</span>
+          </button>
+          <button class="shift-chip" data-shift="night" type="button">
+            <span class="shift-name">晚班</span>
+            <span class="shift-time">15:00-00:00 · 休1h</span>
+          </button>
+        </div>
+
         <div class="live-clock" id="liveClock">00:00:00</div>
         <div class="live-date" id="liveDate">正在加载日期...</div>
         <div class="status-pill" id="statusPill">
@@ -902,8 +1025,8 @@
 
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">今日记录</h2>
-          <span style="font-size:12px;color:var(--text-muted);" id="todayRuleHint">午休扣 60 分钟</span>
+          <h2 class="card-title" id="todayCardTitle">今日记录</h2>
+          <span style="font-size:12px;color:var(--text-muted);" id="todayRuleHint">自动扣休 60 分钟</span>
         </div>
         <div class="today-grid">
           <div class="metric-box">
@@ -1027,7 +1150,7 @@
 
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">工时计算规则</h2>
+          <h2 class="card-title">工时与班次扣休规则</h2>
         </div>
         <div class="setting-row">
           <div>
@@ -1038,8 +1161,8 @@
         </div>
         <div class="setting-row">
           <div>
-            <div class="setting-label">自动扣除午休</div>
-            <div class="setting-desc">总跨度超过 5 小时时自动扣减</div>
+            <div class="setting-label">按班次自动扣除休息</div>
+            <div class="setting-desc">早/晚班满5h扣1h，中班满6h扣5h</div>
           </div>
           <label class="switch">
             <input type="checkbox" id="settingAutoLunch" checked>
@@ -1048,10 +1171,17 @@
         </div>
         <div class="setting-row">
           <div>
-            <div class="setting-label">默认午休时长（分钟）</div>
-            <div class="setting-desc">单日补卡时也可单独覆盖</div>
+            <div class="setting-label">早班 / 晚班休息（分钟）</div>
+            <div class="setting-desc">默认 60 分钟（1 小时）</div>
           </div>
           <input class="input-compact" id="settingLunchMin" type="number" step="5" min="0" max="240" value="60">
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">中班休息（分钟）</div>
+            <div class="setting-desc">14:30–19:30 默认 300 分钟（5 小时）</div>
+          </div>
+          <input class="input-compact" id="settingMiddleLunchMin" type="number" step="10" min="0" max="600" value="300">
         </div>
       </div>
 
@@ -1074,13 +1204,13 @@
 
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">添加到 iPhone 主屏幕</h2>
+          <h2 class="card-title">班次与离线说明</h2>
           <span id="offlineStatusBadge" style="font-size:12px;color:var(--text-muted);">检测离线缓存...</span>
         </div>
         <ol class="guide-list">
-          <li>将此单个 HTML 文件上传到免费静态托管（如 GitHub Pages、Cloudflare Pages 或 Vercel），获得一个 HTTPS 网址。</li>
-          <li>在 iPhone 上用 <strong>Safari 浏览器</strong>打开该网址。</li>
-          <li>点击底部中间的<strong>「分享」</strong>图标，向下滑动选择<strong>「添加到主屏幕」</strong>即可像原生 App 一样全屏离线使用，永不过期。</li>
+          <li><strong>早班（08:00–17:00）</strong>：一键打上下班卡，自动扣休 1 小时。</li>
+          <li><strong>中班（10:30–23:30）</strong>：同样只需打一次上班、一次下班，自动扣除中间 14:30–19:30 的 5 小时休息，净工时自动算为 8 小时。</li>
+          <li><strong>晚班（15:00–00:00）</strong>：自动扣休 1 小时，跨零点下班自动归入昨日班次，不会误记到次日。</li>
         </ol>
       </div>
     </section>
@@ -1129,9 +1259,19 @@
         </button>
       </div>
       <form id="editForm">
-        <div class="form-group">
-          <label class="form-label" for="editDate">日期</label>
-          <input class="form-input" id="editDate" type="date" required>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="editDate">日期</label>
+            <input class="form-input" id="editDate" type="date" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editShift">班次</label>
+            <select class="form-input" id="editShift">
+              <option value="morning">早班（08:00-17:00 休1h）</option>
+              <option value="middle">中班（10:30-23:30 休5h）</option>
+              <option value="night">晚班（15:00-00:00 休1h）</option>
+            </select>
+          </div>
         </div>
         <div class="form-row-2">
           <div class="form-group">
@@ -1144,12 +1284,12 @@
           </div>
         </div>
         <div class="form-group">
-          <label class="form-label" for="editLunchMin">当日扣除午休（分钟，留空按默认规则）</label>
-          <input class="form-input" id="editLunchMin" type="number" min="0" max="240" step="5" placeholder="留空则按全局规则自动计算">
+          <label class="form-label" for="editLunchMin">当日扣除休息（分钟，留空按班次自动扣）</label>
+          <input class="form-input" id="editLunchMin" type="number" min="0" max="600" step="5" placeholder="留空：早/晚班扣60分，中班扣300分">
         </div>
         <div class="form-group">
           <label class="form-label" for="editNote">备注（可选）</label>
-          <input class="form-input" id="editNote" type="text" maxlength="80" placeholder="例如：外出拜访、居家办公、加班">
+          <input class="form-input" id="editNote" type="text" maxlength="80" placeholder="例如：换中班、外出、加班">
         </div>
         <div class="btn-stack" style="margin-top:16px;">
           <button class="btn-block btn-primary" type="submit">保存记录</button>
@@ -1181,6 +1321,30 @@
       const SETTINGS_KEY = 'ios_punch_clock_settings_v1';
       const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
+      const SHIFT_PRESETS = {
+        morning: {
+          name: '早班',
+          defaultIn: '08:00',
+          defaultOut: '17:00',
+          minGrossForBreak: 300,
+          desc: '08:00-17:00'
+        },
+        middle: {
+          name: '中班',
+          defaultIn: '10:30',
+          defaultOut: '23:30',
+          minGrossForBreak: 360,
+          desc: '10:30-23:30'
+        },
+        night: {
+          name: '晚班',
+          defaultIn: '15:00',
+          defaultOut: '00:00',
+          minGrossForBreak: 300,
+          desc: '15:00-00:00'
+        }
+      };
+
       let memoryFallback = {};
       function safeGet(key) {
         try {
@@ -1203,7 +1367,9 @@
         stdHours: 8,
         autoLunch: true,
         lunchMin: 60,
-        theme: 'light'
+        middleLunchMin: 300,
+        theme: 'light',
+        defaultShift: 'morning'
       };
 
       let records = {};
@@ -1225,6 +1391,12 @@
 
       function getTodayKey() {
         return formatDateKey(new Date());
+      }
+
+      function getYesterdayKey() {
+        const d = new Date();
+        d.setDate(d.getDate() - 1);
+        return formatDateKey(d);
       }
 
       function getTodayYM() {
@@ -1249,8 +1421,64 @@
         return parts[0] * 60 + parts[1];
       }
 
+      function normalizeShiftKey(raw) {
+        if (raw === 'split') return 'middle';
+        if (raw && SHIFT_PRESETS[raw]) return raw;
+        return null;
+      }
+
+      function getRecordClockIn(rec) {
+        if (!rec) return '';
+        if (rec.clockIn) return rec.clockIn;
+        if (Array.isArray(rec.sessions) && rec.sessions.length > 0 && rec.sessions[0].in) {
+          return rec.sessions[0].in;
+        }
+        return '';
+      }
+
+      function getRecordClockOut(rec) {
+        if (!rec) return '';
+        if (rec.clockOut) return rec.clockOut;
+        if (Array.isArray(rec.sessions) && rec.sessions.length > 0) {
+          const last = rec.sessions[rec.sessions.length - 1];
+          return (last && last.out) ? last.out : '';
+        }
+        return '';
+      }
+
+      function getRecordShift(rec) {
+        if (rec) {
+          const norm = normalizeShiftKey(rec.shift);
+          if (norm) return norm;
+          const inHM = getRecordClockIn(rec);
+          if (inHM) {
+            const inMin = parseHMToMinutes(inHM);
+            if (inMin !== null) {
+              if (inMin >= 13 * 60) return 'night';
+              if (inMin >= 9 * 60 + 45) return 'middle';
+            }
+          }
+        }
+        return normalizeShiftKey(settings.defaultShift) || 'morning';
+      }
+
+      function getDefaultBreakMinForShift(shiftKey) {
+        if (shiftKey === 'middle') {
+          return Math.max(0, Number(settings.middleLunchMin) || 300);
+        }
+        return Math.max(0, Number(settings.lunchMin) || 60);
+      }
+
+      function formatBreakLabel(mins) {
+        if (mins <= 0) return '0分钟';
+        if (mins % 60 === 0) return (mins / 60) + '小时';
+        return mins + '分钟';
+      }
+
       function calcRecordMetrics(rec) {
-        if (!rec || !rec.clockIn || !rec.clockOut) {
+        const clockIn = getRecordClockIn(rec);
+        const clockOut = getRecordClockOut(rec);
+        if (!rec || !clockIn || !clockOut) {
           return {
             complete: false,
             grossMin: 0,
@@ -1260,22 +1488,25 @@
             deltaHours: 0
           };
         }
-        const inMin = parseHMToMinutes(rec.clockIn);
-        let outMin = parseHMToMinutes(rec.clockOut);
+        const inMin = parseHMToMinutes(clockIn);
+        let outMin = parseHMToMinutes(clockOut);
         if (inMin === null || outMin === null) {
           return { complete: false, grossMin: 0, lunchMin: 0, netMin: 0, netHours: 0, deltaHours: 0 };
         }
-        // Support overnight shift if clockOut < clockIn
-        if (outMin < inMin) {
+        if (outMin <= inMin) {
           outMin += 24 * 60;
         }
         const grossMin = outMin - inMin;
+        const shiftKey = getRecordShift(rec);
+        const preset = SHIFT_PRESETS[shiftKey];
+
         let lunchMin = 0;
         if (rec.lunchOverride !== null && rec.lunchOverride !== undefined && rec.lunchOverride !== '') {
           lunchMin = Math.max(0, Number(rec.lunchOverride) || 0);
-        } else if (settings.autoLunch && grossMin >= 300) {
-          lunchMin = Math.max(0, Number(settings.lunchMin) || 0);
+        } else if (settings.autoLunch && grossMin >= preset.minGrossForBreak) {
+          lunchMin = getDefaultBreakMinForShift(shiftKey);
         }
+
         const netMin = Math.max(0, grossMin - lunchMin);
         const netHours = netMin / 60;
         const stdHours = Math.max(0.5, Number(settings.stdHours) || 8);
@@ -1312,6 +1543,7 @@
             const parsed = JSON.parse(savedSet);
             if (parsed && typeof parsed === 'object') {
               settings = Object.assign({}, defaultSettings, parsed);
+              settings.defaultShift = normalizeShiftKey(settings.defaultShift) || 'morning';
             }
           }
         } catch (e) {
@@ -1334,7 +1566,7 @@
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
           el.classList.remove('show');
-        }, 2400);
+        }, 2600);
       }
 
       function applyTheme() {
@@ -1357,7 +1589,6 @@
           return;
         }
         try {
-          // Generate crisp 180x180 PNG apple-touch-icon on canvas for iOS Home Screen
           const canvas = document.createElement('canvas');
           canvas.width = 180;
           canvas.height = 180;
@@ -1369,14 +1600,12 @@
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, 180, 180);
 
-            // Clock ring
             ctx.strokeStyle = '#FFFFFF';
             ctx.lineWidth = 12;
             ctx.beginPath();
             ctx.arc(90, 90, 52, 0, Math.PI * 2);
             ctx.stroke();
 
-            // Clock hands
             ctx.lineCap = 'round';
             ctx.beginPath();
             ctx.moveTo(90, 90);
@@ -1404,8 +1633,17 @@
             }
           }
         } catch (e) {
-          // Non-critical in restricted environments
+          // Non-critical
         }
+      }
+
+      function getActiveTodayShift() {
+        const rec = records[getTodayKey()];
+        if (rec) {
+          const norm = normalizeShiftKey(rec.shift);
+          if (norm) return norm;
+        }
+        return normalizeShiftKey(settings.defaultShift) || 'morning';
       }
 
       function getMonthStats(ym) {
@@ -1418,7 +1656,7 @@
         let totalDeltaHours = 0;
         keys.forEach(function (k) {
           const rec = records[k];
-          if (rec && (rec.clockIn || rec.clockOut)) {
+          if (rec && (getRecordClockIn(rec) || getRecordClockOut(rec))) {
             totalDays += 1;
             const m = calcRecordMetrics(rec);
             if (m.complete) {
@@ -1451,27 +1689,66 @@
         if (dateEl) {
           dateEl.textContent = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日 ' + WEEKDAYS[now.getDay()];
         }
-        // Refresh elapsed working duration if currently clocked in
         const todayKey = getTodayKey();
         const rec = records[todayKey];
-        if (rec && rec.clockIn && !rec.clockOut) {
-          const inMin = parseHMToMinutes(rec.clockIn);
+        const inHM = getRecordClockIn(rec);
+        const outHM = getRecordClockOut(rec);
+        if (rec && inHM && !outHM) {
+          const inMin = parseHMToMinutes(inHM);
           const nowMin = now.getHours() * 60 + now.getMinutes();
           if (inMin !== null) {
             let diff = nowMin - inMin;
             if (diff < 0) diff += 24 * 60;
             const h = Math.floor(diff / 60);
             const m = diff % 60;
+            const shiftName = SHIFT_PRESETS[getActiveTodayShift()].name;
             const statusText = document.getElementById('statusText');
-            if (statusText) statusText.textContent = '工作中 · 已持续 ' + h + '小时' + m + '分';
+            if (statusText) statusText.textContent = shiftName + '进行中 · 已持续 ' + h + '小时' + m + '分';
           }
         }
       }
 
+      function checkOvernightBanner() {
+        const banner = document.getElementById('overnightBanner');
+        const textEl = document.getElementById('overnightText');
+        const yKey = getYesterdayKey();
+        const yRec = records[yKey];
+        const yIn = getRecordClockIn(yRec);
+        const yOut = getRecordClockOut(yRec);
+        const todayRec = records[getTodayKey()];
+        const todayHasPunch = !!(getRecordClockIn(todayRec) || getRecordClockOut(todayRec));
+        const nowHour = new Date().getHours();
+
+        if (yRec && yIn && !yOut && !todayHasPunch && nowHour < 8) {
+          const yShiftName = SHIFT_PRESETS[getRecordShift(yRec)].name;
+          textEl.textContent = '昨日（' + yKey.slice(5) + ' ' + yShiftName + ' ' + yIn + ' 上班）尚未打下班卡';
+          banner.classList.add('show');
+        } else {
+          banner.classList.remove('show');
+        }
+      }
+
       function renderTodayView() {
+        checkOvernightBanner();
         const todayKey = getTodayKey();
         const rec = records[todayKey] || null;
+        const shiftKey = getActiveTodayShift();
+        const preset = SHIFT_PRESETS[shiftKey];
+        const clockIn = getRecordClockIn(rec);
+        const clockOut = getRecordClockOut(rec);
         const metrics = calcRecordMetrics(rec);
+        const defaultBreakMin = getDefaultBreakMinForShift(shiftKey);
+
+        // Update shift chip labels with current break settings
+        document.querySelectorAll('#homeShiftSelector .shift-chip').forEach(function (chip) {
+          const sk = chip.getAttribute('data-shift');
+          chip.classList.toggle('active', sk === shiftKey);
+          const timeSpan = chip.querySelector('.shift-time');
+          if (timeSpan && SHIFT_PRESETS[sk]) {
+            const bMin = getDefaultBreakMinForShift(sk);
+            timeSpan.textContent = SHIFT_PRESETS[sk].desc + ' · 休' + (bMin % 60 === 0 ? (bMin / 60 + 'h') : (bMin + 'm'));
+          }
+        });
 
         const statusPill = document.getElementById('statusPill');
         const statusText = document.getElementById('statusText');
@@ -1482,29 +1759,30 @@
         statusPill.className = 'status-pill';
         btn.className = 'punch-btn';
 
-        if (!rec || !rec.clockIn) {
+        if (!clockIn) {
           btn.classList.add('mode-in');
-          btnLabel.textContent = '上班打卡';
-          btnSub.textContent = '记录当前时间';
-          statusText.textContent = '今日尚未打卡';
-        } else if (rec.clockIn && !rec.clockOut) {
+          btnLabel.textContent = preset.name + '上班';
+          btnSub.textContent = '自动扣休 ' + formatBreakLabel(defaultBreakMin);
+          statusText.textContent = '今日' + preset.name + ' · 尚未打卡';
+        } else if (clockIn && !clockOut) {
           statusPill.classList.add('working');
           btn.classList.add('mode-out');
           btnLabel.textContent = '下班打卡';
-          btnSub.textContent = '上班 ' + rec.clockIn;
+          btnSub.textContent = '上班 ' + clockIn + ' · 扣休' + formatBreakLabel(defaultBreakMin);
           updateLiveClock();
         } else {
           statusPill.classList.add('done');
           btn.classList.add('mode-done');
           btnLabel.textContent = '更新下班';
-          btnSub.textContent = '已打 ' + rec.clockOut;
-          statusText.textContent = '今日已完成打卡 · 净工时 ' + metrics.netHours.toFixed(2) + 'h';
+          btnSub.textContent = '已打 ' + clockOut;
+          statusText.textContent = '今日' + preset.name + '已完成 · 净工时 ' + metrics.netHours.toFixed(2) + 'h';
         }
 
-        document.getElementById('todayInVal').textContent = (rec && rec.clockIn) ? rec.clockIn : '--:--';
-        document.getElementById('todayInSub').textContent = (rec && rec.clockIn) ? '已签到' : '未记录';
-        document.getElementById('todayOutVal').textContent = (rec && rec.clockOut) ? rec.clockOut : '--:--';
-        document.getElementById('todayOutSub').textContent = (rec && rec.clockOut) ? ('扣午休 ' + metrics.lunchMin + 'm') : '未记录';
+        document.getElementById('todayCardTitle').textContent = '今日记录 · ' + preset.name;
+        document.getElementById('todayInVal').textContent = clockIn || '--:--';
+        document.getElementById('todayInSub').textContent = clockIn ? '已签到' : '未记录';
+        document.getElementById('todayOutVal').textContent = clockOut || '--:--';
+        document.getElementById('todayOutSub').textContent = clockOut ? ('扣休 ' + formatBreakLabel(metrics.lunchMin)) : '未记录';
 
         const hoursEl = document.getElementById('todayHoursVal');
         const deltaEl = document.getElementById('todayDeltaSub');
@@ -1518,8 +1796,8 @@
         }
 
         document.getElementById('todayRuleHint').textContent = settings.autoLunch
-          ? ('满5h自动扣午休 ' + settings.lunchMin + ' 分钟')
-          : '不自动扣午休';
+          ? (preset.name + '自动扣休 ' + formatBreakLabel(defaultBreakMin))
+          : '不自动扣休';
 
         const noteBar = document.getElementById('todayNoteBar');
         const noteText = document.getElementById('todayNoteText');
@@ -1567,7 +1845,6 @@
         const plotH = svgH - padTop - padBottom;
         const barStep = (svgW - padLeft - padRight) / daysInMonth;
         const barW = Math.max(6, barStep - 4);
-
         const stdY = padTop + plotH * (1 - stdHours / maxH);
 
         let barsSvg = '';
@@ -1627,7 +1904,7 @@
         if (revKeys.length === 0) {
           listEl.innerHTML = '<div class="card empty-state">'
             + '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="opacity:0.45;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>'
-            + '<p>本月暂无打卡记录。<br>你可以点击右上角「+」补卡，或去「导出设置」载入示例数据体验图表。</p>'
+            + '<p>本月暂无打卡记录。<br>你可以点击右上角「+」补卡，或去「导出设置」载入示例数据体验。</p>'
             + '<button class="pill-btn" id="emptyAddBtn" type="button">+ 为本月补卡</button>'
             + '</div>';
           const emptyAdd = document.getElementById('emptyAddBtn');
@@ -1646,9 +1923,13 @@
           const dt = parseDateKey(k);
           const wdIdx = dt.getDay();
           const isWeekend = wdIdx === 0 || wdIdx === 6;
+          const shiftKey = getRecordShift(rec);
+          const shiftName = SHIFT_PRESETS[shiftKey].name;
+          const inHM = getRecordClockIn(rec);
+          const outHM = getRecordClockOut(rec);
           const m = calcRecordMetrics(rec);
-          const timeText = '上班 ' + (rec.clockIn || '--:--') + '  →  下班 ' + (rec.clockOut || '--:--')
-            + (m.complete && m.lunchMin > 0 ? (' · 扣' + m.lunchMin + 'm') : '');
+          const timeText = '上班 ' + (inHM || '--:--') + ' → 下班 ' + (outHM || '--:--')
+            + (m.complete && m.lunchMin > 0 ? (' · 扣' + formatBreakLabel(m.lunchMin)) : '');
           const noteHtml = rec.note ? ('<div class="record-note">备注：' + escapeHtml(rec.note) + '</div>') : '';
 
           let badgeHtml = '<span class="delta-badge delta-pending">待打下班</span>';
@@ -1664,6 +1945,7 @@
             + '<div class="record-date-row">'
             + '<span class="record-date">' + k + '</span>'
             + '<span class="weekday-tag' + (isWeekend ? ' weekend' : '') + '">' + WEEKDAYS[wdIdx] + '</span>'
+            + '<span class="shift-badge ' + shiftKey + '">' + shiftName + '</span>'
             + '</div>'
             + '<div class="record-times">' + timeText + '</div>'
             + noteHtml
@@ -1687,6 +1969,7 @@
         document.getElementById('settingStdHours').value = settings.stdHours;
         document.getElementById('settingAutoLunch').checked = !!settings.autoLunch;
         document.getElementById('settingLunchMin').value = settings.lunchMin;
+        document.getElementById('settingMiddleLunchMin').value = settings.middleLunchMin;
         const parts = selectedYearMonth.split('-');
         document.getElementById('exportMonthCsvBtn').textContent = '导出 ' + parts[0] + '年' + Number(parts[1]) + '月 CSV';
       }
@@ -1719,7 +2002,7 @@
         });
 
         const titles = {
-          punch: ['今日打卡', '个人上下班工时助手'],
+          punch: ['今日打卡', '早班 / 中班 / 晚班自动扣休'],
           records: ['记录与统计', '点击任意日期可补卡或修改'],
           settings: ['导出与设置', '数据仅保存在本机浏览器']
         };
@@ -1728,45 +2011,112 @@
         renderAll();
       }
 
+      function handleSelectHomeShift(shiftKey) {
+        if (!SHIFT_PRESETS[shiftKey]) return;
+        settings.defaultShift = shiftKey;
+        saveSettings();
+        const todayKey = getTodayKey();
+        const existing = records[todayKey];
+        if (existing) {
+          records[todayKey] = {
+            shift: shiftKey,
+            clockIn: getRecordClockIn(existing),
+            clockOut: getRecordClockOut(existing),
+            lunchOverride: existing.lunchOverride !== undefined ? existing.lunchOverride : null,
+            note: existing.note || ''
+          };
+          saveRecords();
+        }
+        renderAll();
+        const bMin = getDefaultBreakMinForShift(shiftKey);
+        showToast('已切换为' + SHIFT_PRESETS[shiftKey].name + '（自动扣休 ' + formatBreakLabel(bMin) + '）');
+      }
+
+      function handleOvernightPunchOut() {
+        const yKey = getYesterdayKey();
+        const yRec = records[yKey];
+        if (!yRec) return;
+        const nowHM = getNowHM();
+        const shiftKey = getRecordShift(yRec);
+        records[yKey] = {
+          shift: shiftKey,
+          clockIn: getRecordClockIn(yRec),
+          clockOut: nowHM,
+          lunchOverride: yRec.lunchOverride !== undefined ? yRec.lunchOverride : null,
+          note: yRec.note || ''
+        };
+        saveRecords();
+        renderAll();
+        const m = calcRecordMetrics(records[yKey]);
+        showToast('已完成昨日下班打卡：' + nowHM + '（净工时 ' + m.netHours.toFixed(2) + 'h）');
+      }
+
       function handleMainPunch() {
         const todayKey = getTodayKey();
         const nowHM = getNowHM();
-        const existing = records[todayKey] || { clockIn: '', clockOut: '', lunchOverride: null, note: '' };
+        const shiftKey = getActiveTodayShift();
+        const existing = records[todayKey] || null;
+        const curIn = getRecordClockIn(existing);
+        const curOut = getRecordClockOut(existing);
+        const lunchOverride = existing && existing.lunchOverride !== undefined ? existing.lunchOverride : null;
+        const note = existing ? (existing.note || '') : '';
 
-        if (!existing.clockIn) {
-          existing.clockIn = nowHM;
-          records[todayKey] = existing;
+        if (!curIn) {
+          records[todayKey] = {
+            shift: shiftKey,
+            clockIn: nowHM,
+            clockOut: '',
+            lunchOverride: lunchOverride,
+            note: note
+          };
           saveRecords();
           renderAll();
-          showToast('上班打卡成功：' + nowHM);
-        } else if (!existing.clockOut) {
-          existing.clockOut = nowHM;
-          records[todayKey] = existing;
+          showToast(SHIFT_PRESETS[shiftKey].name + '上班打卡成功：' + nowHM);
+        } else if (!curOut) {
+          records[todayKey] = {
+            shift: shiftKey,
+            clockIn: curIn,
+            clockOut: nowHM,
+            lunchOverride: lunchOverride,
+            note: note
+          };
           saveRecords();
           renderAll();
-          const m = calcRecordMetrics(existing);
-          showToast('下班打卡成功：' + nowHM + '（净工时 ' + m.netHours.toFixed(2) + 'h）');
+          const m = calcRecordMetrics(records[todayKey]);
+          showToast('下班打卡成功：' + nowHM + '（扣休' + formatBreakLabel(m.lunchMin) + '，净工时 ' + m.netHours.toFixed(2) + 'h）');
         } else {
-          existing.clockOut = nowHM;
-          records[todayKey] = existing;
+          records[todayKey] = {
+            shift: shiftKey,
+            clockIn: curIn,
+            clockOut: nowHM,
+            lunchOverride: lunchOverride,
+            note: note
+          };
           saveRecords();
           renderAll();
-          const m = calcRecordMetrics(existing);
+          const m = calcRecordMetrics(records[todayKey]);
           showToast('已更新下班时间为 ' + nowHM + '（净工时 ' + m.netHours.toFixed(2) + 'h）');
         }
       }
 
-      function openEditModal(dateKey) {
-        const key = dateKey || getTodayKey();
+      function populateEditModalForDate(key) {
         editingDateKey = key;
         const rec = records[key] || null;
+        const shiftKey = rec ? getRecordShift(rec) : getActiveTodayShift();
+        const preset = SHIFT_PRESETS[shiftKey];
+
         document.getElementById('editModalTitle').textContent = rec ? ('修改记录 · ' + key) : ('补卡 · ' + key);
         document.getElementById('editDate').value = key;
-        document.getElementById('editClockIn').value = rec ? (rec.clockIn || '') : '09:00';
-        document.getElementById('editClockOut').value = rec ? (rec.clockOut || '') : '18:00';
+        document.getElementById('editShift').value = shiftKey;
+        document.getElementById('editClockIn').value = rec ? getRecordClockIn(rec) : preset.defaultIn;
+        document.getElementById('editClockOut').value = rec ? getRecordClockOut(rec) : preset.defaultOut;
         document.getElementById('editLunchMin').value = (rec && rec.lunchOverride !== null && rec.lunchOverride !== undefined) ? rec.lunchOverride : '';
         document.getElementById('editNote').value = rec ? (rec.note || '') : '';
         document.getElementById('deleteRecordBtn').style.display = rec ? 'inline-flex' : 'none';
+      }
+
+      function openEditModal(dateKey) {
+        populateEditModalForDate(dateKey || getTodayKey());
         document.getElementById('editModal').classList.add('open');
       }
 
@@ -1807,7 +2157,7 @@
             return !ymFilter || k.indexOf(ymFilter + '-') === 0;
           })
           .sort();
-        const header = ['日期', '星期', '上班时间', '下班时间', '午休扣除(分钟)', '净工时(小时)', '加班/结余(小时)', '备注'];
+        const header = ['日期', '星期', '班次', '上班时间', '下班时间', '扣休(分钟)', '净工时(小时)', '加班/结余(小时)', '备注'];
         const rows = [header.join(',')];
         let sumHours = 0;
         let sumDelta = 0;
@@ -1817,6 +2167,7 @@
           const rec = records[k];
           if (!rec) return;
           const dt = parseDateKey(k);
+          const shiftName = SHIFT_PRESETS[getRecordShift(rec)].name;
           const m = calcRecordMetrics(rec);
           if (m.complete) {
             sumHours += m.netHours;
@@ -1826,8 +2177,9 @@
           rows.push([
             k,
             WEEKDAYS[dt.getDay()],
-            rec.clockIn || '',
-            rec.clockOut || '',
+            shiftName,
+            getRecordClockIn(rec),
+            getRecordClockOut(rec),
             m.complete ? m.lunchMin : '',
             m.complete ? m.netHours.toFixed(2) : '',
             m.complete ? m.deltaHours.toFixed(2) : '',
@@ -1838,6 +2190,7 @@
         rows.push([
           '汇总',
           completeCount + '天完整',
+          '',
           '',
           '',
           '',
@@ -1892,37 +2245,58 @@
       function loadSampleData() {
         const now = new Date();
         const ym = selectedYearMonth;
-        const parts = ym.split('-').map(Number);
         const maxDay = (ym === getTodayYM()) ? Math.max(1, now.getDate() - 1) : 18;
         const samples = [
-          ['08:56', '18:12', ''],
-          ['09:05', '19:30', '项目发布加班'],
-          ['08:52', '18:05', ''],
-          ['09:10', '17:45', '提前请假处理家事'],
-          ['08:58', '18:40', '周会复盘'],
-          ['09:02', '18:15', ''],
-          ['08:50', '20:10', '需求联调']
+          { shift: 'morning', clockIn: '07:56', clockOut: '17:08', note: '早班正常' },
+          { shift: 'middle', clockIn: '10:28', clockOut: '23:35', note: '中班自动扣休5h' },
+          { shift: 'night', clockIn: '14:55', clockOut: '00:10', note: '晚班跨零点' },
+          { shift: 'middle', clockIn: '10:30', clockOut: '23:45', note: '中班小加班' },
+          { shift: 'morning', clockIn: '08:02', clockOut: '17:30', note: '早班交接' }
         ];
         let added = 0;
-        for (let d = 1; d <= Math.min(maxDay, 14); d++) {
-          const dt = new Date(parts[0], parts[1] - 1, d);
-          if (dt.getDay() === 0 || dt.getDay() === 6) continue;
+        for (let d = 1; d <= Math.min(maxDay, 10); d++) {
           const key = ym + '-' + pad2(d);
           if (!records[key]) {
             const s = samples[added % samples.length];
-            records[key] = { clockIn: s[0], clockOut: s[1], lunchOverride: null, note: s[2] };
+            records[key] = {
+              shift: s.shift,
+              clockIn: s.clockIn,
+              clockOut: s.clockOut,
+              lunchOverride: null,
+              note: s.note
+            };
             added++;
           }
         }
         if (added === 0) {
-          // If today is the 1st of the month, add sample for yesterday in previous month and switch or add today
           const key = ym + '-01';
-          records[key] = { clockIn: '08:55', clockOut: '18:20', lunchOverride: null, note: '示例打卡记录' };
+          const s = samples[1];
+          records[key] = { shift: s.shift, clockIn: s.clockIn, clockOut: s.clockOut, lunchOverride: null, note: s.note };
           added = 1;
         }
         saveRecords();
         renderAll();
         showToast('已载入 ' + added + ' 条示例打卡记录');
+      }
+
+      function registerOfflineWorker() {
+        const badge = document.getElementById('offlineStatusBadge');
+        if (!('serviceWorker' in navigator)) {
+          if (badge) badge.textContent = '当前浏览器不支持离线缓存';
+          return;
+        }
+        if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost') {
+          if (badge) badge.textContent = '部署到 HTTPS 后自动启用离线';
+          return;
+        }
+        navigator.serviceWorker.register('./sw.js').then(function () {
+          if (badge) {
+            badge.textContent = '断网离线缓存已就绪';
+            badge.style.color = 'var(--green)';
+          }
+        }).catch(function () {
+          if (badge) badge.textContent = '离线缓存注册失败';
+        });
       }
 
       // Bind events
@@ -1932,6 +2306,13 @@
         });
       });
 
+      document.querySelectorAll('#homeShiftSelector .shift-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          handleSelectHomeShift(chip.getAttribute('data-shift'));
+        });
+      });
+
+      document.getElementById('overnightPunchOutBtn').addEventListener('click', handleOvernightPunchOut);
       document.getElementById('mainPunchBtn').addEventListener('click', handleMainPunch);
       document.getElementById('editTodayBtn').addEventListener('click', function () { openEditModal(getTodayKey()); });
       document.getElementById('todayNoteEditBtn').addEventListener('click', function () { openEditModal(getTodayKey()); });
@@ -1966,22 +2347,25 @@
       document.getElementById('editModal').addEventListener('click', function (e) {
         if (e.target === this) closeEditModal();
       });
+
       document.getElementById('editDate').addEventListener('change', function () {
-        const newKey = this.value;
-        if (!newKey) return;
-        editingDateKey = newKey;
-        const rec = records[newKey];
-        document.getElementById('editModalTitle').textContent = rec ? ('修改记录 · ' + newKey) : ('补卡 · ' + newKey);
-        document.getElementById('editClockIn').value = rec ? (rec.clockIn || '') : '09:00';
-        document.getElementById('editClockOut').value = rec ? (rec.clockOut || '') : '18:00';
-        document.getElementById('editLunchMin').value = (rec && rec.lunchOverride !== null && rec.lunchOverride !== undefined) ? rec.lunchOverride : '';
-        document.getElementById('editNote').value = rec ? (rec.note || '') : '';
-        document.getElementById('deleteRecordBtn').style.display = rec ? 'inline-flex' : 'none';
+        if (this.value) populateEditModalForDate(this.value);
+      });
+
+      document.getElementById('editShift').addEventListener('change', function () {
+        const newShift = this.value;
+        const preset = SHIFT_PRESETS[newShift];
+        const dateKey = document.getElementById('editDate').value;
+        if (preset && !(dateKey && records[dateKey])) {
+          document.getElementById('editClockIn').value = preset.defaultIn;
+          document.getElementById('editClockOut').value = preset.defaultOut;
+        }
       });
 
       document.getElementById('editForm').addEventListener('submit', function (e) {
         e.preventDefault();
         const dateKey = document.getElementById('editDate').value;
+        const shiftKey = normalizeShiftKey(document.getElementById('editShift').value) || 'morning';
         const clockIn = document.getElementById('editClockIn').value;
         const clockOut = document.getElementById('editClockOut').value;
         const lunchRaw = document.getElementById('editLunchMin').value.trim();
@@ -1996,6 +2380,7 @@
           return;
         }
         records[dateKey] = {
+          shift: shiftKey,
           clockIn: clockIn,
           clockOut: clockOut,
           lunchOverride: lunchRaw === '' ? null : Math.max(0, Number(lunchRaw) || 0),
@@ -2005,7 +2390,7 @@
         saveRecords();
         closeEditModal();
         renderAll();
-        showToast('已保存 ' + dateKey + ' 的打卡记录');
+        showToast('已保存 ' + dateKey + '（' + SHIFT_PRESETS[shiftKey].name + '）记录');
       });
 
       document.getElementById('deleteRecordBtn').addEventListener('click', function () {
@@ -2053,7 +2438,16 @@
         this.value = settings.lunchMin;
         saveSettings();
         renderAll();
-        showToast('默认午休已更新为 ' + settings.lunchMin + ' 分钟');
+        showToast('早/晚班休息已更新为 ' + formatBreakLabel(settings.lunchMin));
+      });
+
+      document.getElementById('settingMiddleLunchMin').addEventListener('change', function () {
+        const val = parseInt(this.value, 10);
+        settings.middleLunchMin = (!isNaN(val) && val >= 0 && val <= 600) ? val : 300;
+        this.value = settings.middleLunchMin;
+        saveSettings();
+        renderAll();
+        showToast('中班休息已更新为 ' + formatBreakLabel(settings.middleLunchMin));
       });
 
       // Export & Backup events
@@ -2120,30 +2514,10 @@
         });
       });
 
-      function registerOfflineWorker() {
-        const badge = document.getElementById('offlineStatusBadge');
-        if (!('serviceWorker' in navigator)) {
-          if (badge) badge.textContent = '当前浏览器不支持离线缓存';
-          return;
-        }
-        if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost') {
-          if (badge) badge.textContent = '部署到 HTTPS 后自动启用离线';
-          return;
-        }
-        navigator.serviceWorker.register('./sw.js').then(function () {
-          if (badge) {
-            badge.textContent = '断网离线缓存已就绪';
-            badge.style.color = 'var(--green)';
-          }
-        }).catch(function () {
-          if (badge) badge.textContent = '离线缓存注册失败';
-        });
-      }
-
       // Init
       loadState();
-      registerOfflineWorker();
       setupPwaAssets();
+      registerOfflineWorker();
       renderAll();
       updateLiveClock();
       if (clockTimer) clearInterval(clockTimer);
